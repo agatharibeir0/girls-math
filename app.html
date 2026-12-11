@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Girls Math — Gestão Financeira &amp; Compras Conscientes</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="assets/css/tokens.css" />
+  <link rel="stylesheet" href="assets/css/app.css" />
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js" defer></script>
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-header-inner">
+      <div class="brand-group">
+        <a href="index.html" class="brand-mark">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <span>Girls Math</span>
+        </a>
+        <span id="userGreeting" class="user-greeting">Olá, Visitante</span>
+      </div>
+
+      <nav class="app-tabs" role="tablist" aria-label="Navegação principal">
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          aria-selected="true"
+          aria-controls="panel-overview"
+          data-tab="overview"
+        >
+          Visão Geral
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-evaluate"
+          data-tab="evaluate"
+        >
+          Avaliar Compra
+        </button>
+        <button
+          type="button"
+          class="tab-btn"
+          role="tab"
+          aria-selected="false"
+          aria-controls="panel-wishlist"
+          data-tab="wishlist"
+        >
+          Wishlist
+        </button>
+      </nav>
+
+      <div class="header-actions">
+        <button type="button" id="btnExportJson" class="btn btn-sm">Exportar .json</button>
+        <label for="inputImportJson" class="btn btn-sm">Importar .json</label>
+        <input id="inputImportJson" type="file" accept="application/json,.json" class="sr-only" />
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main">
+    <!-- ABA 1: VISÃO GERAL -->
+    <section id="panel-overview" class="tab-panel is-active" role="tabpanel">
+      <div class="hero-carousel" aria-label="Destaques financeiros">
+        <div class="hero-slides">
+          <article class="hero-slide is-active" data-slide="0">
+            <div>
+              <span class="hero-eyebrow">Seu resumo do mês</span>
+              <h2>Equilíbrio financeiro com leveza</h2>
+              <p>Acompanhe sua Renda Fixa, controle despesas recorrentes e proteja seu Saldo Livre antes de qualquer compra.</p>
+            </div>
+            <button type="button" class="btn btn-primary" data-go-tab="evaluate">Avaliar nova compra</button>
+          </article>
+          <article class="hero-slide" data-slide="1">
+            <div>
+              <span class="hero-eyebrow">Placar Girls Math</span>
+              <h2>Cada impulso evitado vira conquista</h2>
+              <p>Ao desistir de uma compra fútil, o valor integral vai direto para o seu placar de economia.</p>
+            </div>
+            <button type="button" class="btn btn-primary" data-go-tab="wishlist">Ver minha Wishlist</button>
+          </article>
+          <article class="hero-slide" data-slide="2">
+            <div>
+              <span class="hero-eyebrow">Parcelamento consciente</span>
+              <h2>Parcelas sem juros sob controle</h2>
+              <p>Compras parceladas aprovadas no motor são lançadas automaticamente nas suas Despesas Fixas.</p>
+            </div>
+            <button type="button" class="btn btn-primary" data-go-tab="evaluate">Simular parcelas</button>
+          </article>
+        </div>
+        <div class="hero-controls" role="tablist" aria-label="Slides do carrossel">
+          <button type="button" class="hero-dot" aria-selected="true" data-slide-dot="0" aria-label="Slide 1"></button>
+          <button type="button" class="hero-dot" aria-selected="false" data-slide-dot="1" aria-label="Slide 2"></button>
+          <button type="button" class="hero-dot" aria-selected="false" data-slide-dot="2" aria-label="Slide 3"></button>
+        </div>
+      </div>
+
+      <div class="kpi-grid">
+        <article class="card kpi-card">
+          <span class="kpi-label">Renda Fixa (Rf)</span>
+          <strong id="kpiFixedIncome" class="kpi-value">R$ 0,00</strong>
+          <span id="kpiEventualIncome" class="kpi-note">Entradas eventuais: R$ 0,00</span>
+        </article>
+        <article class="card kpi-card">
+          <span class="kpi-label">Saldo Livre Guardado (Sl)</span>
+          <strong id="kpiSavedBalance" class="kpi-value">R$ 0,00</strong>
+          <span class="kpi-note">Disponível fora da Wishlist</span>
+        </article>
+        <article class="card kpi-card">
+          <span class="kpi-label">Margem Livre Mensal</span>
+          <strong id="kpiFreeMargin" class="kpi-value">R$ 0,00</strong>
+          <span class="kpi-note">Renda Fixa − Despesas Fixas</span>
+        </article>
+        <article class="card kpi-card">
+          <span class="kpi-label">Economizei na Girls Math</span>
+          <strong id="kpiGirlsMathSaved" class="kpi-value is-positive">R$ 0,00</strong>
+          <span class="kpi-note">Compras fúteis evitadas</span>
+        </article>
+      </div>
+
+      <div class="dashboard-grid">
+        <article class="card">
+          <h3 class="section-title">Comparativo do Mês</h3>
+          <p class="section-subtitle">Renda Fixa vs. Despesas Fixas e Variáveis</p>
+          <div id="comparativeChart" class="chart-bars"></div>
+
+          <form id="formSavedBalance" class="form-grid" style="margin-top: 22px;">
+            <div class="field">
+              <label for="inputSavedBalance">Atualizar Saldo Livre Guardado (R$)</label>
+              <input id="inputSavedBalance" type="number" min="0" step="0.01" required />
+            </div>
+            <div class="field" style="justify-content: flex-end;">
+              <button type="submit" class="btn btn-soft">Atualizar Saldo</button>
+            </div>
+          </form>
+        </article>
+
+        <article class="card">
+          <h3 class="section-title">Lançamentos Rápidos</h3>
+          <p class="section-subtitle">Registre receitas (RF01) ou despesas (RF02)</p>
+
+          <form id="formTransaction">
+            <div class="form-grid">
+              <div class="field">
+                <label for="txKind">Categoria</label>
+                <select id="txKind" required>
+                  <option value="income-fixed">Receita — Renda Fixa</option>
+                  <option value="income-eventual">Receita — Entrada Eventual</option>
+                  <option value="expense-fixed">Despesa — Fixa</option>
+                  <option value="expense-variable">Despesa — Variável</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="txTitle">Descrição</label>
+                <input id="txTitle" type="text" placeholder="Ex: Salário, Academia..." required />
+              </div>
+              <div class="field">
+                <label for="txAmount">Valor (R$)</label>
+                <input id="txAmount" type="number" min="0.01" step="0.01" placeholder="0,00" required />
+              </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Adicionar Lançamento</button>
+          </form>
+
+          <ul id="ledgerList" class="ledger-list" aria-label="Últimos lançamentos"></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ABA 2: AVALIAR COMPRA -->
+    <section id="panel-evaluate" class="tab-panel" role="tabpanel">
+      <div class="evaluator-layout">
+        <article class="card">
+          <h2 class="section-title">Motor "Útil ou Fútil"</h2>
+          <p class="section-subtitle">Responda com sinceridade para descobrir se a compra cabe no seu momento.</p>
+
+          <form id="formEvaluate">
+            <div class="form-grid">
+              <div class="field">
+                <label for="evalName">O que você quer comprar?</label>
+                <input id="evalName" type="text" placeholder="Ex: Tênis de corrida" required />
+              </div>
+              <div class="field">
+                <label for="evalAmount">Valor Total (R$)</label>
+                <input id="evalAmount" type="number" min="1" step="0.01" placeholder="0,00" required />
+              </div>
+              <div class="field">
+                <label for="evalInstallments">Parcelas sem juros</label>
+                <select id="evalInstallments" required>
+                  <option value="1">1x (À vista)</option>
+                  <option value="2">2x sem juros</option>
+                  <option value="3">3x sem juros</option>
+                  <option value="4">4x sem juros</option>
+                  <option value="5">5x sem juros</option>
+                  <option value="6">6x sem juros</option>
+                  <option value="7">7x sem juros</option>
+                  <option value="8">8x sem juros</option>
+                  <option value="9">9x sem juros</option>
+                  <option value="10">10x sem juros</option>
+                  <option value="11">11x sem juros</option>
+                  <option value="12">12x sem juros</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="questionList" class="question-list"></div>
+
+            <button type="submit" class="btn btn-primary">Analisar Compra</button>
+          </form>
+        </article>
+
+        <aside id="verdictContainer" class="card verdict-card">
+          <span class="verdict-badge">Aguardando análise</span>
+          <h3 class="section-title">Seu veredito aparece aqui</h3>
+          <p class="section-subtitle">
+            Preencha o item, o valor e as 6 perguntas ao lado para receber uma recomendação personalizada sem julgamentos.
+          </p>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ABA 3: WISHLIST -->
+    <section id="panel-wishlist" class="tab-panel" role="tabpanel">
+      <article class="card">
+        <h2 class="section-title">Nova Meta na Wishlist</h2>
+        <p class="section-subtitle">Escolha um ícone nativo e acompanhe seus aportes até realizar seu desejo.</p>
+
+        <form id="formWishlist">
+          <div class="form-grid">
+            <div class="field">
+              <label for="wishName">Nome da meta</label>
+              <input id="wishName" type="text" placeholder="Ex: Bolsa estruturada" required />
+            </div>
+            <div class="field">
+              <label for="wishTarget">Valor-alvo (R$)</label>
+              <input id="wishTarget" type="number" min="1" step="0.01" placeholder="0,00" required />
+            </div>
+            <div class="field">
+              <label for="wishInitial">Aporte inicial (R$)</label>
+              <input id="wishInitial" type="number" min="0" step="0.01" value="0" />
+            </div>
+          </div>
+
+          <input type="hidden" id="wishSelectedIcon" value="sparkles" />
+          <div id="iconPickerGroups" class="icon-picker-groups" aria-label="Seletor de ícones"></div>
+
+          <div style="margin-top: 18px;">
+            <button type="submit" class="btn btn-primary">Criar Meta</button>
+          </div>
+        </form>
+      </article>
+
+      <div id="wishlistGrid" class="wishlist-grid" aria-label="Metas da Wishlist"></div>
+    </section>
+  </main>
+
+  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
+
+  <script type="module" src="assets/js/ui.js"></script>
+</body>
+</html>
