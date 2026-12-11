@@ -228,6 +228,7 @@ select {
 /* Hero Carrossel */
 .hero-carousel {
   position: relative;
+  min-height: var(--hero-min-height);
   background-color: var(--surface-dark);
   color: #FFFFFF;
   border-radius: var(--radius-lg);
@@ -312,6 +313,8 @@ select {
 .kpi-card {
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
+  min-height: var(--card-min-height-kpi);
   gap: 6px;
 }
 
@@ -537,6 +540,7 @@ select {
 }
 
 .verdict-card {
+  min-height: var(--verdict-min-height);
   border-left: 5px solid var(--brand-primary);
 }
 
@@ -581,6 +585,8 @@ select {
 .wishlist-card {
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
+  min-height: 240px;
   gap: 14px;
 }
 

@@ -48,6 +48,11 @@
 
   /* Acessibilidade (RNF03) */
   --touch-target-min: 44px;
+
+  /* Estabilidade de Layout */
+  --card-min-height-kpi: 124px;
+  --hero-min-height: 164px;
+  --verdict-min-height: 260px;
 }
 
 @media (prefers-reduced-motion: reduce) {

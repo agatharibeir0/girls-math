@@ -137,7 +137,8 @@ img {
 }
 
 .hero-section {
-  padding: 56px 0 64px;
+  padding: 52px 0 60px;
+  background: linear-gradient(135deg, var(--bg-page) 0%, var(--brand-soft) 55%, var(--accent-lilac) 100%);
 }
 
 .hero-grid {
