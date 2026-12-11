@@ -1,0 +1,431 @@
+/* ==========================================================================
+   GIRLS MATH — ESTILOS DA LANDING PAGE (assets/css/landing.css)
+   Estética fashionista de vitrine/revista (DESIGN.md)
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+/* Header */
+.landing-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background-color: rgba(247, 246, 244, 0.9);
+  backdrop-filter: blur(10px);
+  border-bottom: var(--border-subtle);
+}
+
+.landing-header-inner {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 14px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.brand-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: var(--text-primary);
+  font-weight: var(--font-weight-extrabold);
+  font-size: 1.2rem;
+  letter-spacing: var(--tracking-tight);
+}
+
+.brand-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background-color: var(--brand-primary);
+}
+
+.header-nav {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.header-link {
+  text-decoration: none;
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  font-weight: var(--font-weight-medium);
+  transition: color var(--transition-fast);
+}
+
+.header-link:hover {
+  color: var(--text-primary);
+}
+
+/* Botões */
+.btn {
+  min-height: var(--touch-target-min);
+  padding: 0 22px;
+  border-radius: var(--radius-pill);
+  border: var(--border-subtle);
+  background-color: var(--surface-card);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.94rem;
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  transition:
+    background-color var(--transition-fast),
+    transform var(--transition-smooth),
+    box-shadow var(--transition-smooth);
+}
+
+.btn:hover {
+  transform: translateY(-2px);
+}
+
+.btn-primary {
+  background-color: var(--brand-primary);
+  border-color: var(--brand-primary);
+  color: #FFFFFF;
+  box-shadow: var(--shadow-landing);
+}
+
+.btn-primary:hover {
+  background-color: var(--brand-hover);
+  border-color: var(--brand-hover);
+}
+
+.btn-dark {
+  background-color: var(--surface-dark);
+  border-color: var(--surface-dark);
+  color: #FFFFFF;
+}
+
+/* Seções */
+.container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.hero-section {
+  padding: 56px 0 64px;
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: 36px;
+  align-items: center;
+}
+
+.showcase-tag {
+  display: inline-block;
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  background-color: var(--brand-soft);
+  color: var(--brand-hover);
+  font-size: 0.82rem;
+  font-weight: var(--font-weight-bold);
+  letter-spacing: 0.02em;
+  transform: rotate(-1.5deg);
+  margin-bottom: 16px;
+}
+
+.hero-title {
+  margin: 0 0 14px;
+  font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+  font-weight: var(--font-weight-extrabold);
+  letter-spacing: var(--tracking-tight);
+  line-height: 1.08;
+}
+
+.hero-title span {
+  color: var(--brand-primary);
+}
+
+.hero-slogan {
+  margin: 0 0 14px;
+  font-size: 1.12rem;
+  font-weight: var(--font-weight-bold);
+  color: var(--text-primary);
+}
+
+.hero-copy {
+  margin: 0 0 26px;
+  color: var(--text-secondary);
+  font-size: 1.02rem;
+  max-width: 54ch;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.hero-visual {
+  position: relative;
+}
+
+.hero-photo-card {
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-landing);
+  border: 3px solid var(--surface-card);
+  background-color: var(--accent-lilac);
+}
+
+.hero-photo-card img {
+  width: 100%;
+  height: 440px;
+  object-fit: cover;
+}
+
+.floating-pill {
+  position: absolute;
+  bottom: 18px;
+  left: -14px;
+  background-color: var(--surface-dark);
+  color: #FFFFFF;
+  padding: 12px 18px;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-landing);
+  font-size: 0.86rem;
+  font-weight: var(--font-weight-bold);
+}
+
+/* Bloco Contraste: Dilema Becky Bloom */
+.dilemma-section {
+  background-color: var(--surface-dark);
+  color: #FFFFFF;
+  padding: 64px 0;
+}
+
+.dilemma-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  margin-top: 28px;
+}
+
+.dilemma-card {
+  border-radius: var(--radius-md);
+  padding: 26px;
+  background-color: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: transform var(--transition-smooth);
+}
+
+.dilemma-card:hover {
+  transform: translateY(-4px);
+}
+
+.dilemma-card.is-highlight {
+  background-color: var(--brand-primary);
+  border-color: var(--brand-primary);
+}
+
+.dilemma-card h3 {
+  margin: 0 0 8px;
+  font-size: 1.25rem;
+  font-weight: var(--font-weight-extrabold);
+  letter-spacing: var(--tracking-tight);
+}
+
+.dilemma-card p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.9);
+  font-size: 0.96rem;
+}
+
+/* Vitrine de Funcionalidades */
+.showcase-section {
+  padding: 72px 0;
+}
+
+.section-head {
+  text-align: center;
+  max-width: 640px;
+  margin: 0 auto 40px;
+}
+
+.section-head h2 {
+  margin: 0 0 10px;
+  font-size: clamp(1.7rem, 3vw, 2.3rem);
+  font-weight: var(--font-weight-extrabold);
+  letter-spacing: var(--tracking-tight);
+}
+
+.section-head p {
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.showcase-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px;
+}
+
+.showcase-card {
+  background-color: var(--surface-card);
+  border: var(--border-subtle);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  box-shadow: var(--shadow-landing);
+  transition: transform var(--transition-smooth);
+  display: flex;
+  flex-direction: column;
+}
+
+.showcase-card:hover {
+  transform: translateY(-4px);
+}
+
+.showcase-card img {
+  width: 100%;
+  height: 200px;
+  object-fit: cover;
+}
+
+.showcase-body {
+  padding: 22px;
+}
+
+.showcase-badge {
+  display: inline-block;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill);
+  background-color: var(--accent-lilac);
+  color: var(--text-primary);
+  font-size: 0.76rem;
+  font-weight: var(--font-weight-bold);
+  margin-bottom: 10px;
+}
+
+.showcase-body h3 {
+  margin: 0 0 8px;
+  font-size: 1.18rem;
+  font-weight: var(--font-weight-extrabold);
+  letter-spacing: var(--tracking-tight);
+}
+
+.showcase-body p {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.93rem;
+}
+
+/* Login Simulado */
+.login-section {
+  padding: 48px 0 84px;
+}
+
+.login-box {
+  max-width: 540px;
+  margin: 0 auto;
+  background-color: var(--surface-card);
+  border: var(--border-subtle);
+  border-radius: var(--radius-lg);
+  padding: 34px;
+  box-shadow: var(--shadow-landing);
+}
+
+.login-box h2 {
+  margin: 0 0 8px;
+  font-size: 1.65rem;
+  font-weight: var(--font-weight-extrabold);
+  letter-spacing: var(--tracking-tight);
+}
+
+.login-box p {
+  margin: 0 0 22px;
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+}
+
+.login-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.field label {
+  font-size: 0.86rem;
+  font-weight: var(--font-weight-bold);
+}
+
+.field input {
+  min-height: var(--touch-target-min);
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: var(--border-subtle);
+  background-color: var(--bg-page);
+  color: var(--text-primary);
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+.field input:focus {
+  outline: 2px solid var(--brand-primary);
+  outline-offset: 1px;
+}
+
+.landing-footer {
+  border-top: var(--border-subtle);
+  padding: 24px 20px;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.86rem;
+}
+
+@media (max-width: 900px) {
+  .hero-grid,
+  .dilemma-grid,
+  .showcase-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .floating-pill {
+    left: 12px;
+  }
+
+  .header-nav {
+    display: none;
+  }
+}
