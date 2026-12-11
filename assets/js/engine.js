@@ -342,3 +342,68 @@ export function computeWishlistProgress(goal) {
     isCompleted: target > 0 && saved >= target
   };
 }
+
+/**
+ * Gera projeção mês a mês com Renda Fixa e Despesas Fixas discriminadas,
+ * incluindo parcelas ativas de compras avaliadas.
+ * @param {object} data
+ * @param {number} [monthsCount=6]
+ * @param {string} [startMonth]
+ */
+export function computeMonthlyProjection(data, monthsCount = 6, startMonth = getMonthKey()) {
+  const incomes = Array.isArray(data?.incomes) ? data.incomes : [];
+  const expenses = Array.isArray(data?.expenses) ? data.expenses : [];
+
+  const fixedIncome = incomes
+    .filter((item) => item.type === 'fixed')
+    .reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
+  const recurringFixed = expenses.filter((item) => item.type === 'fixed' && !item.installment);
+
+  const months = [];
+  for (let i = 0; i < monthsCount; i += 1) {
+    const month = addMonthsToKey(startMonth, i);
+    const installmentItems = expenses.filter(
+      (item) => item.type === 'fixed' && item.installment && item.month === month
+    );
+    const items = [...recurringFixed, ...installmentItems];
+    const fixedExpenses = items.reduce((sum, item) => sum + Number(item.amount || 0), 0);
+
+    months.push({
+      month,
+      fixedIncome,
+      fixedExpenses,
+      projectedMargin: fixedIncome - fixedExpenses,
+      items
+    });
+  }
+
+  return months;
+}
+
+/**
+ * Gera texto dinâmico de motivos com base nas respostas do questionário.
+ * @param {Record<string, boolean>} answers
+ * @param {'useful' | 'futile'} classification
+ */
+export function buildVerdictReasonText(answers = {}, classification) {
+  const positiveReasons = [];
+  const impulseReasons = [];
+
+  if (answers.q1_routine) positiveReasons.push('otimiza sua rotina');
+  if (answers.q2_wellbeing) positiveReasons.push('contribui para seu bem-estar');
+  if (answers.q3_savings) positiveReasons.push('reduz gastos futuros');
+
+  if (answers.q4_redundant) impulseReasons.push('você já possui item equivalente');
+  if (answers.q5_trend) impulseReasons.push('foi motivada por trend de redes sociais');
+  if (answers.q6_alternatives) impulseReasons.push('há alternativas mais acessíveis');
+
+  if (classification === 'useful' && positiveReasons.length > 0) {
+    return `Motivo principal: ${positiveReasons.join(', ')}.`;
+  }
+  if (classification === 'futile' && impulseReasons.length > 0) {
+    return `Sinal de alerta: ${impulseReasons.join(', ')}.`;
+  }
+  return 'Análise baseada no equilíbrio entre utilidade prática e impacto no seu orçamento.';
+}
+

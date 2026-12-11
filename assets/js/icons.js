@@ -1,85 +1,62 @@
 /**
  * GIRLS MATH — DICIONÁRIO DE ÍCONES DA WISHLIST (assets/js/icons.js)
- * 6 categorias oficiais e 22 IDs nativos Lucide conforme REGRAS_NEGOCIO.MD (RF10).
+ * Cada uma das 6 categorias oficiais possui um único ícone universal (Lucide).
  * Proibido upload ou URL externa de fotos nas metas (RNF01).
  */
 
-export const WISHLIST_ICON_CATEGORIES = [
+export const WISHLIST_CATEGORIES = [
   {
     id: 'beleza-autocuidado',
     label: 'Beleza & Autocuidado',
-    icons: [
-      { id: 'lipstick', label: 'Batom' },
-      { id: 'sparkles', label: 'Perfume/Frasco' },
-      { id: 'wind', label: 'Secador/Escova' },
-      { id: 'flower', label: 'Spa/Lótus' }
-    ]
+    icon: 'lipstick',
+    iconLabel: 'Batom'
   },
   {
     id: 'moda-acessorios',
     label: 'Moda & Acessórios',
-    icons: [
-      { id: 'shopping-bag', label: 'Bolsa' },
-      { id: 'footprints', label: 'Salto/Sapato' },
-      { id: 'glasses', label: 'Óculos de Sol' },
-      { id: 'gem', label: 'Joia/Anel' }
-    ]
+    icon: 'shopping-bag',
+    iconLabel: 'Bolsa'
   },
   {
     id: 'tecnologia-eletronicos',
     label: 'Tecnologia & Eletrônicos',
-    icons: [
-      { id: 'smartphone', label: 'Celular' },
-      { id: 'laptop', label: 'Notebook' },
-      { id: 'headphones', label: 'Fone de Ouvido' },
-      { id: 'camera', label: 'Câmera' }
-    ]
+    icon: 'smartphone',
+    iconLabel: 'Celular'
   },
   {
     id: 'viagens-lazer',
     label: 'Viagens & Lazer',
-    icons: [
-      { id: 'plane', label: 'Avião' },
-      { id: 'luggage', label: 'Mala' },
-      { id: 'ticket', label: 'Ingresso/Show' },
-      { id: 'sun', label: 'Praia/Sol' }
-    ]
+    icon: 'sun',
+    iconLabel: 'Praia/Sol'
   },
   {
     id: 'casa-decoracao',
     label: 'Casa & Decoração',
-    icons: [
-      { id: 'armchair', label: 'Sofá/Poltrona' },
-      { id: 'sprout', label: 'Planta' },
-      { id: 'coffee', label: 'Xícara/Cafeteira' }
-    ]
+    icon: 'armchair',
+    iconLabel: 'Casa/Poltrona'
   },
   {
     id: 'saude-bem-estar',
     label: 'Saúde & Bem-Estar',
-    icons: [
-      { id: 'dumbbell', label: 'Academia/Haltere' },
-      { id: 'bike', label: 'Bicicleta' },
-      { id: 'book-open', label: 'Livro/Estudos' }
-    ]
+    icon: 'dumbbell',
+    iconLabel: 'Academia/Haltere'
   }
 ];
 
-export const WISHLIST_ICONS_BY_ID = WISHLIST_ICON_CATEGORIES.reduce((acc, category) => {
-  for (const icon of category.icons) {
-    acc[icon.id] = {
-      ...icon,
-      categoryId: category.id,
-      categoryLabel: category.label
-    };
-  }
+export const DEFAULT_WISHLIST_ICON = 'lipstick';
+
+export const WISHLIST_ICONS_BY_ID = WISHLIST_CATEGORIES.reduce((acc, category) => {
+  acc[category.icon] = {
+    id: category.icon,
+    label: category.iconLabel,
+    categoryId: category.id,
+    categoryLabel: category.label
+  };
   return acc;
 }, {});
 
-export const DEFAULT_WISHLIST_ICON = 'sparkles';
-
 /**
- * Retorna os metadados de um ícone pelo ID ou o fallback padrão.
+ * Retorna os metadados do ícone universal da categoria ou o fallback padrão.
  * @param {string} iconId
  */
 export function getWishlistIcon(iconId) {

@@ -1,37 +1,18 @@
-# GUIA DE DESIGN — GIRLS MATH (DOCUMENTO VIVO / MUTÁVEL)
+# GUIA DE DESIGN — GIRLS MATH (MUTÁVEL)
 
-> **REGRA PARA IA:** Centralize todas as variáveis em `assets/css/tokens.css`. Respeite a diferença de intensidade visual entre a Landing Page (expressiva) e o Aplicativo (funcional e sem atrito).
+> **REGRA PARA IA:** Centralize estilos em `assets/css/tokens.css`. Ao atualizar este arquivo, altere apenas `.css` sem tocar na lógica de `assets/js/` nem violar `@REGRAS_NEGOCIO.md`.
 
-## 1. Dosagem Visual por Ambiente
-- **Landing Page (`index.html` — Alta Expressividade / Vitrine Becky Bloom):**
-  - Visual vibrante, fashionista e tátil.
-  - Permitido: blocos de cor contrastantes (Rosa Vibrante, Preto Grafite e Off-White Quente), etiquetas de vitrine inclinadas/estilizadas, sombras difusas com leve tintura rosa nos cards de destaque e animações suaves de revelação ao rolar (`fade-up`) e elevação no hover (`translateY(-4px)`).
-- **Aplicativo (`app.html` — Usabilidade Prioritária / Foco e Clareza):**
-  - Interface limpa, respirável e sem poluição visual para não atrapalhar tarefas financeiras.
-  - Sombras muito sutis apenas para separar camadas (ex: modais e cards ativos) e transições rápidas (`180ms ease`) em botões, abas, carrossel e preenchimento progressivo dos ícones da Wishlist.
+## 1. Estabilidade e Dosagem Visual (RNF03)
+- **Tamanho Constante dos Cards:** Os cards devem manter dimensões/alturas estáveis durante a navegação e interação do usuário (sem encolher ou esticar ao trocar estados, respostas ou valores; usar `min-height` / altura estável e controle de overflow/rolagem interna quando necessário).
+- **Visão Geral com Maior Foco Financeiro:** Priorizar espaço e destaque visual para a gestão financeira na Visão Geral sem criar novas abas nem remodelar todo o sistema.
+- **Landing Page (`index.html`):** Mais viva, com cores, sombras e transições sutis, menos poluição textual, imagens contextuais mostrando o aplicativo e a imagem principal local `assets/img/hero-becky-bloom.jpg` (referência do filme *Os Delírios de Consumo de Becky Bloom*, IMDb `tt1093908` / `rm368136449`).
+- **Aplicativo (`app.html`):** Sombras e transições sutis priorizando clareza, leitura rápida e acessibilidade (contraste WCAG AA, áreas de clique $\ge 44\text{px}$ e suporte a `prefers-reduced-motion`).
 
-## 2. Design Tokens (`assets/css/tokens.css`)
-- **Superfícies e Cores:**
-  - `--bg-page`: `#F7F6F4` (Off-white quente editorial)
-  - `--surface-card`: `#FFFFFF`
-  - `--surface-dark`: `#141316` (Preto grafite para contraste forte)
-  - `--brand-primary`: `#E11D62` (Rosa vibrante — CTAs e destaques)
-  - `--brand-hover`: `#BE1250`
-  - `--brand-soft`: `#FCE7F0` (Fundos suaves e pílula ativa)
-  - `--accent-lilac`: `#F3E8FF` (Toque secundário sutil permitido apenas na Landing Page)
-  - `--semantic-positive`: `#0F8A5F` (Placar Girls Math / Risco Baixo)
-  - `--semantic-warning`: `#D97706` (Risco Médio)
-  - `--semantic-danger`: `#DC2626` (Risco Alto)
-  - `--text-primary`: `#141316` | `--text-secondary`: `#5C5863`
-- **Bordas, Sombras e Movimento:**
-  - `--border-subtle`: `1px solid #E4E2DD`
-  - `--shadow-app`: `0 4px 14px rgba(20, 19, 22, 0.04)` (Sutil para o app)
-  - `--shadow-landing`: `0 16px 36px rgba(225, 29, 98, 0.12)` (Expressiva com toque rosa para a vitrine)
-  - `--transition-fast`: `180ms cubic-bezier(0.22, 1, 0.36, 1)`
-  - `--transition-smooth`: `350ms cubic-bezier(0.22, 1, 0.36, 1)`
-- **Tipografia:** `'Plus Jakarta Sans', sans-serif` (Títulos e números em `700/800` com `letter-spacing: -0.03em`; corpo em `400/500`).
-
-## 3. Acessibilidade e Mídia (RNF01 & RNF03)
-- Respeitar `@media (prefers-reduced-motion: reduce)` desativando animações caso o usuário prefira.
-- Contraste mínimo WCAG AA em todos os textos e áreas de clique $\ge 44\text{px}$.
-- Ícones da Wishlist via Lucide Icons (`stroke-width: 1.75px`), zero upload de fotos nas metas. Fotografias leves do Unsplash (`loading="lazy"`) apenas na Landing Page e destaques editoriais.
+## 2. Tokens (`assets/css/tokens.css`)
+- `--bg-page`: `#F7F6F4` | `--surface-card`: `#FFFFFF` | `--surface-dark`: `#141316`
+- `--border-subtle`: `#E4E2DD` (`1px solid`)
+- `--brand-primary`: `#E11D62` | `--brand-hover`: `#BE1250` | `--brand-soft`: `#FCE7F0`
+- `--semantic-positive`: `#0F8A5F` | `--semantic-warning`: `#D97706` | `--semantic-danger`: `#DC2626`
+- `--text-primary`: `#141316` | `--text-secondary`: `#5C5863`
+- `--font-main`: `'Plus Jakarta Sans', sans-serif`
+- `--radius-card`: `16px` | `--radius-pill`: `999px`

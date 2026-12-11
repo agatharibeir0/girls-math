@@ -710,3 +710,59 @@ select {
     justify-content: center;
   }
 }
+
+/* Projeção Mensal */
+.projection-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+  margin-top: 12px;
+}
+
+.projection-card {
+  background-color: var(--bg-page);
+  border: var(--border-subtle);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.projection-month {
+  font-weight: var(--font-weight-extrabold);
+  font-size: 0.95rem;
+}
+
+.projection-items {
+  margin: 4px 0 0;
+  padding-left: 16px;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+/* Modal Meta Atingida */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background-color: rgba(20, 19, 22, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-card {
+  max-width: 420px;
+  width: 100%;
+  background-color: var(--surface-card);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  box-shadow: var(--shadow-app);
+  text-align: center;
+}

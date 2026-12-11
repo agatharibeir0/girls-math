@@ -16,16 +16,19 @@ import {
   computeFinancialSummary,
   evaluatePurchase,
   buildInstallmentExpenses,
-  computeWishlistProgress
+  computeWishlistProgress,
+  computeMonthlyProjection,
+  buildVerdictReasonText
 } from './engine.js';
 import {
-  WISHLIST_ICON_CATEGORIES,
+  WISHLIST_CATEGORIES,
   DEFAULT_WISHLIST_ICON,
   getWishlistIcon
 } from './icons.js';
 
 let appData = loadData();
 let lastEvaluation = null;
+let lastAnswers = {};
 let heroSlideIndex = 0;
 
 function refreshIcons() {
@@ -122,6 +125,27 @@ function renderOverview() {
     })
     .join('');
 
+  // Projeção Mês a Mês
+  const projectionEl = document.getElementById('monthlyProjectionGrid');
+  if (projectionEl) {
+    const projection = computeMonthlyProjection(appData, 6, getMonthKey());
+    projectionEl.innerHTML = projection
+      .map(
+        (m) => `
+        <div class="projection-card">
+          <span class="projection-month">${m.month}</span>
+          <span class="ledger-tag">Renda Fixa: <strong>${formatCurrency(m.fixedIncome)}</strong></span>
+          <span class="ledger-tag">Despesas Fixas: <strong>${formatCurrency(m.fixedExpenses)}</strong></span>
+          <span class="ledger-tag">Margem: <strong>${formatCurrency(m.projectedMargin)}</strong></span>
+          <ul class="projection-items">
+            ${m.items.map((item) => `<li>${item.title}: ${formatCurrency(item.amount)}</li>`).join('')}
+          </ul>
+        </div>
+      `
+      )
+      .join('');
+  }
+
   // Lista de Lançamentos Recentes
   const ledgerEl = document.getElementById('ledgerList');
   const combined = [
@@ -188,6 +212,23 @@ function renderEvaluatorQuestions() {
   ).join('');
 }
 
+function resetEvaluator() {
+  lastEvaluation = null;
+  lastAnswers = {};
+  document.getElementById('formEvaluate')?.reset();
+  const container = document.getElementById('verdictContainer');
+  if (container) {
+    container.className = 'card verdict-card';
+    container.innerHTML = `
+      <span class="verdict-badge">Aguardando análise</span>
+      <h3 class="section-title">Seu veredito aparece aqui</h3>
+      <p class="section-subtitle">
+        Preencha o item, o valor e as 6 perguntas ao lado para receber uma recomendação personalizada sem julgamentos.
+      </p>
+    `;
+  }
+}
+
 function renderVerdict(result) {
   const container = document.getElementById('verdictContainer');
   if (!result) return;
@@ -201,12 +242,22 @@ function renderVerdict(result) {
           ? 'Item Fútil • Risco Médio'
           : 'Item Fútil • Risco Baixo';
 
+  const reasonText = buildVerdictReasonText(lastAnswers, result.classification);
+  const iconOptions = WISHLIST_CATEGORIES.map(
+    (cat) => `<option value="${cat.icon}">${cat.label}</option>`
+  ).join('');
+
   container.className = `card verdict-card is-${result.riskLevel}`;
   container.innerHTML = `
     <span class="verdict-badge">${badgeText}</span>
     <h3 class="section-title">${result.title}</h3>
     <p class="section-subtitle">${result.message}</p>
+    <p><strong>${reasonText}</strong></p>
     <p><strong>Recomendação:</strong> ${result.recommendation}</p>
+    <div class="field" style="margin-top: 12px;">
+      <label for="verdictWishlistIcon">Categoria na Wishlist (se desejar salvar)</label>
+      <select id="verdictWishlistIcon">${iconOptions}</select>
+    </div>
     <div class="verdict-actions">
       ${
         result.classification === 'useful'
@@ -223,90 +274,95 @@ function renderIconPicker() {
   const selectedInput = document.getElementById('wishSelectedIcon');
   const currentIcon = selectedInput.value || DEFAULT_WISHLIST_ICON;
 
-  container.innerHTML = WISHLIST_ICON_CATEGORIES.map(
-    (cat) => `
-      <div>
-        <p class="icon-group-title">${cat.label}</p>
-        <div class="icon-picker-row">
-          ${cat.icons
-            .map(
-              (icon) => `
-                <button
-                  type="button"
-                  class="icon-choice-btn ${icon.id === currentIcon ? 'is-selected' : ''}"
-                  data-pick-icon="${icon.id}"
-                >
-                  <i data-lucide="${icon.id}"></i>
-                  <span>${icon.label}</span>
-                </button>
-              `
-            )
-            .join('')}
-        </div>
+  container.innerHTML = `
+    <div>
+      <p class="icon-group-title">Categoria da meta</p>
+      <div class="icon-picker-row">
+        ${WISHLIST_CATEGORIES.map(
+          (cat) => `
+            <button
+              type="button"
+              class="icon-choice-btn ${cat.icon === currentIcon ? 'is-selected' : ''}"
+              data-pick-icon="${cat.icon}"
+            >
+              <i data-lucide="${cat.icon}"></i>
+              <span>${cat.label}</span>
+            </button>
+          `
+        ).join('')}
       </div>
-    `
-  ).join('');
+    </div>
+  `;
 
   refreshIcons();
 }
 
+function renderWishlistCard(goal) {
+  const progress = computeWishlistProgress(goal);
+  const iconMeta = getWishlistIcon(goal.icon);
+
+  return `
+    <article class="card wishlist-card">
+      <div class="wishlist-head">
+        <div
+          class="wishlist-icon-box"
+          style="opacity: ${progress.iconOpacity};"
+          title="${iconMeta.label} (${progress.percent}%)"
+        >
+          <i data-lucide="${iconMeta.id}"></i>
+        </div>
+        <div>
+          <h3 class="section-title" style="font-size: 1.08rem; margin-bottom: 2px;">${goal.name}</h3>
+          <span class="ledger-tag">${iconMeta.categoryLabel} • ${progress.percent}% concluído</span>
+        </div>
+      </div>
+
+      <div class="wishlist-progress-bar" role="progressbar" aria-valuenow="${progress.percent}" aria-valuemin="0" aria-valuemax="100">
+        <div class="wishlist-progress-fill" style="width: ${progress.percent}%"></div>
+      </div>
+
+      <div class="wishlist-stats">
+        <span>Acumulado: <strong>${formatCurrency(progress.saved)}</strong></span>
+        <span>${progress.isCompleted ? 'Meta atingida!' : `Faltam ${formatCurrency(progress.remaining)}`}</span>
+      </div>
+
+      <form class="form-grid" data-deposit-goal="${goal.id}" style="margin-bottom: 0;">
+        <div class="field">
+          <label for="deposit-${goal.id}" class="sr-only">Valor do aporte</label>
+          <input id="deposit-${goal.id}" type="number" min="1" step="0.01" placeholder="Aporte (R$)" required />
+        </div>
+        <button type="submit" class="btn btn-soft btn-sm">Registrar Aporte</button>
+        <button type="button" class="btn btn-sm" data-remove-goal="${goal.id}">Excluir</button>
+      </form>
+    </article>
+  `;
+}
+
 function renderWishlist() {
   const grid = document.getElementById('wishlistGrid');
+  const completedSection = document.getElementById('completedWishlistSection');
+  const completedGrid = document.getElementById('completedWishlistGrid');
   const goals = Array.isArray(appData.wishlist) ? appData.wishlist : [];
 
-  if (goals.length === 0) {
+  const activeGoals = goals.filter((g) => !computeWishlistProgress(g).isCompleted);
+  const completedGoals = goals.filter((g) => computeWishlistProgress(g).isCompleted);
+
+  if (activeGoals.length === 0) {
     grid.innerHTML = `
       <article class="card">
         <p class="section-subtitle" style="margin: 0;">
-          Sua Wishlist ainda está vazia. Crie uma meta acima ou envie um item do motor "Útil ou Fútil".
+          Nenhuma meta em andamento. Crie uma meta acima ou envie um item da avaliação de compra.
         </p>
       </article>
     `;
-    return;
+  } else {
+    grid.innerHTML = activeGoals.map(renderWishlistCard).join('');
   }
 
-  grid.innerHTML = goals
-    .map((goal) => {
-      const progress = computeWishlistProgress(goal);
-      const iconMeta = getWishlistIcon(goal.icon);
-
-      return `
-        <article class="card wishlist-card">
-          <div class="wishlist-head">
-            <div
-              class="wishlist-icon-box"
-              style="opacity: ${progress.iconOpacity};"
-              title="${iconMeta.label} (${progress.percent}%)"
-            >
-              <i data-lucide="${iconMeta.id}"></i>
-            </div>
-            <div>
-              <h3 class="section-title" style="font-size: 1.08rem; margin-bottom: 2px;">${goal.name}</h3>
-              <span class="ledger-tag">${iconMeta.categoryLabel} • ${progress.percent}% concluído</span>
-            </div>
-          </div>
-
-          <div class="wishlist-progress-bar" role="progressbar" aria-valuenow="${progress.percent}" aria-valuemin="0" aria-valuemax="100">
-            <div class="wishlist-progress-fill" style="width: ${progress.percent}%"></div>
-          </div>
-
-          <div class="wishlist-stats">
-            <span>Acumulado: <strong>${formatCurrency(progress.saved)}</strong></span>
-            <span>${progress.isCompleted ? 'Meta atingida!' : `Faltam ${formatCurrency(progress.remaining)}`}</span>
-          </div>
-
-          <form class="form-grid" data-deposit-goal="${goal.id}" style="margin-bottom: 0;">
-            <div class="field">
-              <label for="deposit-${goal.id}" class="sr-only">Valor do aporte</label>
-              <input id="deposit-${goal.id}" type="number" min="1" step="0.01" placeholder="Aporte (R$)" required />
-            </div>
-            <button type="submit" class="btn btn-soft btn-sm">Registrar Aporte</button>
-            <button type="button" class="btn btn-sm" data-remove-goal="${goal.id}">Excluir</button>
-          </form>
-        </article>
-      `;
-    })
-    .join('');
+  if (completedSection && completedGrid) {
+    completedSection.style.display = completedGoals.length > 0 ? 'block' : 'none';
+    completedGrid.innerHTML = completedGoals.map(renderWishlistCard).join('');
+  }
 
   refreshIcons();
 }
@@ -429,6 +485,7 @@ function bindEvents() {
       answers[q.id] = checked?.value === 'yes';
     });
 
+    lastAnswers = answers;
     const summary = computeFinancialSummary(appData, getMonthKey());
     lastEvaluation = evaluatePurchase({
       name,
@@ -463,12 +520,14 @@ function bindEvents() {
         return draft;
       });
 
-      renderOverview();
-      showToast(
+      const msg =
         lastEvaluation.installments > 1
           ? `${lastEvaluation.installments} parcelas lançadas nas Despesas Fixas.`
-          : 'Compra registrada nas Despesas Fixas.'
-      );
+          : 'Compra registrada nas Despesas Fixas.';
+      renderOverview();
+      resetEvaluator();
+      switchTab('overview');
+      showToast(msg);
     }
 
     if (e.target.id === 'btnGiveUpPurchase') {
@@ -487,19 +546,21 @@ function bindEvents() {
     }
 
     if (e.target.id === 'btnAddToWishlist') {
+      const chosenIcon = document.getElementById('verdictWishlistIcon')?.value || DEFAULT_WISHLIST_ICON;
       appData = updateData((draft) => {
         draft.wishlist.push({
           id: `wish-${Date.now()}`,
           name: lastEvaluation.name,
           targetAmount: lastEvaluation.totalAmount,
           savedAmount: 0,
-          icon: DEFAULT_WISHLIST_ICON,
+          icon: chosenIcon,
           createdAt: new Date().toISOString()
         });
         return draft;
       });
 
       renderWishlist();
+      resetEvaluator();
       switchTab('wishlist');
       showToast('Item adicionado à sua Wishlist!');
     }
@@ -543,7 +604,7 @@ function bindEvents() {
   });
 
   // Aportes e exclusão na Wishlist
-  document.getElementById('wishlistGrid').addEventListener('submit', (e) => {
+  const handleDepositSubmit = (e) => {
     const form = e.target.closest('[data-deposit-goal]');
     if (!form) return;
     e.preventDefault();
@@ -553,19 +614,42 @@ function bindEvents() {
     const deposit = Number(input?.value || 0);
     if (deposit <= 0) return;
 
+    let completedGoalName = null;
     appData = updateData((draft) => {
       const target = draft.wishlist.find((g) => g.id === goalId);
       if (target) {
+        const wasCompleted = computeWishlistProgress(target).isCompleted;
         target.savedAmount = Number(target.savedAmount || 0) + deposit;
+        const nowCompleted = computeWishlistProgress(target).isCompleted;
+        if (!wasCompleted && nowCompleted) {
+          completedGoalName = target.name;
+        }
       }
       return draft;
     });
 
     renderWishlist();
-    showToast(`Aporte de ${formatCurrency(deposit)} registrado!`);
+    if (completedGoalName) {
+      const modal = document.getElementById('goalModal');
+      const modalText = document.getElementById('goalModalText');
+      if (modal && modalText) {
+        modalText.textContent = `Você atingiu 100% da meta "${completedGoalName}"!`;
+        modal.hidden = false;
+      }
+    } else {
+      showToast(`Aporte de ${formatCurrency(deposit)} registrado!`);
+    }
+  };
+
+  document.getElementById('wishlistGrid').addEventListener('submit', handleDepositSubmit);
+  document.getElementById('completedWishlistGrid')?.addEventListener('submit', handleDepositSubmit);
+
+  document.getElementById('btnCloseGoalModal')?.addEventListener('click', () => {
+    const modal = document.getElementById('goalModal');
+    if (modal) modal.hidden = true;
   });
 
-  document.getElementById('wishlistGrid').addEventListener('click', (e) => {
+  const handleRemoveGoal = (e) => {
     const btn = e.target.closest('[data-remove-goal]');
     if (!btn) return;
     const goalId = btn.dataset.removeGoal;
@@ -577,7 +661,10 @@ function bindEvents() {
 
     renderWishlist();
     showToast('Meta removida da Wishlist.');
-  });
+  };
+
+  document.getElementById('wishlistGrid').addEventListener('click', handleRemoveGoal);
+  document.getElementById('completedWishlistGrid')?.addEventListener('click', handleRemoveGoal);
 }
 
 document.addEventListener('DOMContentLoaded', () => {

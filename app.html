@@ -91,7 +91,7 @@
             <div>
               <span class="hero-eyebrow">Parcelamento consciente</span>
               <h2>Parcelas sem juros sob controle</h2>
-              <p>Compras parceladas aprovadas no motor são lançadas automaticamente nas suas Despesas Fixas.</p>
+              <p>Compras parceladas aprovadas na avaliação são lançadas automaticamente nas suas Despesas Fixas.</p>
             </div>
             <button type="button" class="btn btn-primary" data-go-tab="evaluate">Simular parcelas</button>
           </article>
@@ -173,13 +173,19 @@
           <ul id="ledgerList" class="ledger-list" aria-label="Últimos lançamentos"></ul>
         </article>
       </div>
+
+      <article class="card" style="margin-top: 20px;">
+        <h3 class="section-title">Projeção Mês a Mês (Próximos 6 meses)</h3>
+        <p class="section-subtitle">Renda Fixa vs. Despesas Fixas discriminadas, incluindo parcelas ativas</p>
+        <div id="monthlyProjectionGrid" class="projection-grid"></div>
+      </article>
     </section>
 
     <!-- ABA 2: AVALIAR COMPRA -->
     <section id="panel-evaluate" class="tab-panel" role="tabpanel">
       <div class="evaluator-layout">
         <article class="card">
-          <h2 class="section-title">Motor "Útil ou Fútil"</h2>
+          <h2 class="section-title">Avaliação "Útil ou Fútil"</h2>
           <p class="section-subtitle">Responda com sinceridade para descobrir se a compra cabe no seu momento.</p>
 
           <form id="formEvaluate">
@@ -249,8 +255,8 @@
             </div>
           </div>
 
-          <input type="hidden" id="wishSelectedIcon" value="sparkles" />
-          <div id="iconPickerGroups" class="icon-picker-groups" aria-label="Seletor de ícones"></div>
+          <input type="hidden" id="wishSelectedIcon" value="lipstick" />
+          <div id="iconPickerGroups" class="icon-picker-groups" aria-label="Seletor de categoria"></div>
 
           <div style="margin-top: 18px;">
             <button type="submit" class="btn btn-primary">Criar Meta</button>
@@ -259,8 +265,22 @@
       </article>
 
       <div id="wishlistGrid" class="wishlist-grid" aria-label="Metas da Wishlist"></div>
+
+      <section id="completedWishlistSection" style="margin-top: 32px; display: none;">
+        <h3 class="section-title">Metas Batidas</h3>
+        <p class="section-subtitle">Conquistas que você já alcançou na sua Wishlist.</p>
+        <div id="completedWishlistGrid" class="wishlist-grid" aria-label="Metas batidas"></div>
+      </section>
     </section>
   </main>
+
+  <div id="goalModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle" hidden>
+    <div class="modal-card">
+      <h3 id="goalModalTitle" class="section-title">Meta atingida!</h3>
+      <p id="goalModalText" class="section-subtitle"></p>
+      <button type="button" id="btnCloseGoalModal" class="btn btn-primary">Comemorar</button>
+    </div>
+  </div>
 
   <div id="toastBanner" class="toast-banner" role="status" aria-live="polite"></div>
 
